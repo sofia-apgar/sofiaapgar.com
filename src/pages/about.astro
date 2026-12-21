@@ -1,0 +1,32 @@
+---
+// ABOUT: bio and photo. Edit the words directly below.
+import Base from '../layouts/Base.astro';
+import ArtImage from '../components/ArtImage.astro';
+import { find } from '../lib/art.js';
+
+const photo = find('awardceremonyphoto_betweenus_20260420');
+---
+<Base title="About">
+  <div class="page-head">
+    <h1 class="page-title">About</h1>
+  </div>
+
+  <div class="split">
+    <div>
+      {photo && <ArtImage art={photo} sizes="(max-width: 900px) 100vw, 40vw" loading="eager" />}
+      <p class="photo-cap">With <i>Between Us</i> at the Sadat awards reception, The Clarice Smith Performing Arts Center, April 20, 2026.</p>
+    </div>
+
+    <div class="prose">
+      <p>Sofia Apgar is an artist and scientist based in Maryland. Her work moves between acrylic and mixed media, sculpture and metal casting, live figure drawing, and digital illustration and animation.</p>
+
+      <p>Sofia earned her B.S. in Biological Sciences from the University of Maryland in 2026, after nearly four years in research labs. She started out cloning and expressing human proteins, then went on to study how light-sensing photoreceptors form in the developing zebrafish retina.</p>
+
+      <p>She brings her art into the lab as well, creating illustrated figures for research, including one for a paper currently pending publication, and designing the logo and poster template for a research lab at UMD.</p>
+
+      <p>Her mixed media piece <a href="/projects/between-us/"><i>Between Us</i></a> earned second place in the 2026 Sadat Arts for Justice and Peace Program and is now part of the program's collection. Her work was also selected for the 2026 Juried Student Winter Show at UMD's Stamp Gallery. Sofia continues to grow her studio practice through classes at VisArts in Rockville.</p>
+
+      <p><a href="/cv/">CV, exhibitions and awards</a> · <a href="/contact/">Contact</a></p>
+    </div>
+  </div>
+</Base>

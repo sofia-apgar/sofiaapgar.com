@@ -1,0 +1,24 @@
+---
+// CONTACT
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config.mjs';
+---
+<Base title="Contact">
+  <div class="page-head">
+    <h1 class="page-title">Contact</h1>
+  </div>
+
+  <div class="prose">
+    <h2>Email</h2>
+    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+    <h2>Instagram</h2>
+    <p><a href={`https://instagram.com/${site.instagram}`} rel="noopener">@{site.instagram}</a></p>
+
+    <h2>Commissions</h2>
+    <p>Prices, examples and terms are on the <a href={site.commissions}>commissions page</a>.</p>
+
+    <h2>Prints</h2>
+    <p><a href={site.redbubble}>Redbubble shop</a></p>
+  </div>
+</Base>

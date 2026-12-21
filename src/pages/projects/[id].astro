@@ -1,0 +1,63 @@
+---
+// One page per featured project (Between Us, 21, …). The words live in
+// src/content/projects/<name>.md; add a new .md file there to add a project.
+import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ArtImage from '../../components/ArtImage.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { find } from '../../lib/art.js';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const main = find(d.image);
+const mainBig = main ? (await getImage({ src: main.img, width: Math.min(2000, main.img.width) })).src : '';
+const gallery = await Promise.all(
+  d.gallery
+    .map((g) => ({ ...g, art: find(g.file) }))
+    .filter((g) => g.art)
+    .map(async (g) => ({ ...g, big: (await getImage({ src: g.art.img, width: Math.min(2000, g.art.img.width) })).src }))
+);
+const details = [d.year, d.medium, d.dimensions].filter(Boolean).join(' · ');
+---
+<Base title={d.title} description={`${d.title} (${d.year}) by Sofia Apgar. ${d.summary}.`} image={main?.img.src}>
+  <div class="page-head">
+    <h1 class="page-title">{d.title}</h1>
+    <p class="lede">{details}<br />{d.summary}</p>
+  </div>
+
+  {
+    main && (
+      <a href={mainBig} data-lb data-alt={main.alt} data-title={d.title} data-details={details} class="pnl" style={`background:${d.color};padding:clamp(24px, 5vw, 72px);cursor:zoom-in`}>
+        <ArtImage art={main} sizes="100vw" loading="eager" style={`max-height:80vh;max-width:min(100%, ${main.img.width}px)`} />
+      </a>
+    )
+  }
+
+  <div class="split" style="margin-top:72px">
+    <div>
+      {
+        gallery.map((g) => (
+          <figure style="margin:0 0 40px">
+            <a href={g.big} data-lb data-alt={g.art.alt} data-title={d.title} data-details={g.caption} style="cursor:zoom-in;display:block">
+              <ArtImage art={g.art} sizes="(max-width: 900px) 100vw, 40vw" />
+            </a>
+            <figcaption class="photo-cap">{g.caption}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
+  </div>
+
+  <a class="back kicker" href="/work/">← All work</a>
+  <Lightbox />
+</Base>

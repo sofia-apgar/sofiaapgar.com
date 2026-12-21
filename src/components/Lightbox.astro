@@ -1,0 +1,66 @@
+---
+// The enlarged view that opens when a gallery picture is clicked.
+// Arrow keys or the buttons move between pictures; Esc or × closes it.
+---
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged picture">
+  <button class="lb-btn lb-close" type="button" aria-label="Close" data-lb-close>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3 L15 15 M15 3 L3 15"></path></svg>
+  </button>
+  <div class="lb-stage"><img alt="" /></div>
+  <div class="lb-bar">
+    <p class="lb-cap" aria-live="polite"></p>
+    <div class="lb-nav">
+      <button class="lb-btn" type="button" aria-label="Previous picture" data-lb-prev>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 3 L5 9 L11 15"></path></svg>
+      </button>
+      <button class="lb-btn" type="button" aria-label="Next picture" data-lb-next>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3 L13 9 L7 15"></path></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lb]')];
+  if (dialog && links.length) {
+    const img = dialog.querySelector('img')!;
+    const cap = dialog.querySelector('.lb-cap')!;
+    let current = 0;
+
+    const show = (i: number) => {
+      current = (i + links.length) % links.length;
+      const a = links[current];
+      img.src = a.href;
+      img.alt = a.dataset.alt || '';
+      cap.innerHTML = '';
+      const t = document.createElement('i');
+      t.textContent = a.dataset.title || '';
+      cap.append(t);
+      if (a.dataset.details) {
+        const d = document.createElement('span');
+        d.textContent = a.dataset.details;
+        cap.append(d);
+      }
+    };
+
+    links.forEach((a, i) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        show(i);
+        dialog.showModal();
+      })
+    );
+    dialog.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('[data-lb-next]')!.addEventListener('click', () => show(current + 1));
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    // Clicking the dark area around the picture closes it
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).classList.contains('lb-stage')) dialog.close();
+    });
+  }
+</script>

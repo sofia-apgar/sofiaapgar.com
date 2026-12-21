@@ -1,0 +1,156 @@
+---
+// COMMISSIONS: prices, examples and terms. Everything you might want to edit
+// is in the lists just below: status, prices, example pictures (by file name,
+// without .jpg/.png), terms, and what you will and won't draw.
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ArtImage from '../components/ArtImage.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { find, titleOf } from '../lib/art.js';
+import { site } from '../site.config.mjs';
+
+const status = 'Open'; // e.g. 'Open', 'Closed', 'Waitlist'
+
+const groups = [
+  {
+    name: 'Digital Character Art',
+    tiers: [
+      {
+        name: 'Flat Colors',
+        prices: ['Halfbodies: start at $30 per character.', 'Fullbodies: start at $50 per character.'],
+        examples: ['yasnasovinadesign_20250527', 'malinadesign_20260916'],
+      },
+      {
+        name: 'Halfbody Renders',
+        prices: ['Start at $50 per character.'],
+        examples: ['aleandradesign_20251004', 'dannikadesign_20261029'],
+      },
+      {
+        name: 'Fullbody Renders',
+        prices: ['Start at $75 per character.'],
+        examples: ['drfosterdesign_20250626', 'piratesdesign_20250430'],
+      },
+    ],
+  },
+  {
+    name: 'Realism',
+    tiers: [
+      {
+        name: 'Portraits',
+        prices: ['Start at $100 per character.'],
+        examples: ['vampiress_20250404', 'angelcharacterdrawing_20250707'],
+      },
+      {
+        name: 'Complex Works',
+        prices: ['Start at $75, plus $100 per character.'],
+        examples: ['pokertable_20260617', 'snowcharacterdrawing_20250712'],
+      },
+    ],
+  },
+];
+
+const terms = [
+  { label: 'Subject matter', text: 'If you have something specific in mind, or want to check whether a subject is a fit, reach out and we can talk it through!' },
+  { label: 'Payment', text: 'For commissions over $30, 50% is due up front and is generally non-refundable. The final file is delivered once paid in full.' },
+  { label: 'Process', text: 'You’ll receive watermarked progress images along the way. Turnaround is usually a few days to a few weeks, depending on the piece.' },
+  { label: 'Signature and credit', text: 'My signature stays on the finished piece. If you share it online, please credit and tag me.' },
+  { label: 'Personal use', text: 'Commissions are for personal use only. Commercial use, including selling anything that features the art, must be agreed in advance and is quoted separately.' },
+  { label: 'No AI, NFTs or crypto', text: 'The art may not be used for AI training, NFTs, crypto or anything similar.' },
+  { label: 'Portfolio', text: 'I may show finished work in my portfolio and galleries. Let me know beforehand if you’d prefer I didn’t.' },
+  { label: 'Physical copies', text: 'Digital commissions don’t include a physical copy unless we arrange one.' },
+  { label: 'Pricing', text: 'I set the price of each commission individually and may decline any request.' },
+  { label: 'Agreement', text: 'Commissioning me means you’ve read and agreed to these terms. Questions are always welcome.' },
+];
+
+// Look up each example picture; a missing one shows an [example here] box
+const resolved = await Promise.all(
+  groups.map(async (g) => ({
+    ...g,
+    tiers: await Promise.all(
+      g.tiers.map(async (t) => ({
+        ...t,
+        examples: await Promise.all(
+          t.examples.map(async (stem) => {
+            const art = find(stem);
+            if (!art) return { stem, art: null, big: '' };
+            const big = (await getImage({ src: art.img, width: Math.min(2000, art.img.width) })).src;
+            return { stem, art, big };
+          })
+        ),
+      }))
+    ),
+  }))
+);
+---
+<Base title="Commissions" description="Commission digital character art or a realistic portrait from Sofia Apgar: prices, examples and terms.">
+  <div class="page-head">
+    <h1 class="page-title">Commissions</h1>
+    <p class="status kicker" class:list={[{ closed: status.toLowerCase() !== 'open' }]}>
+      <span class="dot" aria-hidden="true"></span>Status: {status}
+    </p>
+  </div>
+
+  <div class="comm-intro prose">
+    <ul>
+      <li>Prices below are starting points for digital work. Props, complex outfits, animals and backgrounds add to the cost.</li>
+      <li>Traditional pieces are quoted individually; shipping may be extra.</li>
+      <li>Unique requests are welcome.</li>
+      <li>Please read the <a href="#terms">terms</a> before getting in touch.</li>
+    </ul>
+  </div>
+
+  {
+    resolved.map((g) => (
+      <section class="comm-group">
+        <h2 class="section-label rule kicker">{g.name}</h2>
+        {g.tiers.map((t) => (
+          <article class="tier">
+            <div class="tier-info">
+              <h3 class="card-title big">{t.name}</h3>
+              <ul class="tier-prices">
+                {t.prices.map((p) => <li>{p}</li>)}
+              </ul>
+            </div>
+            <div class="tier-examples">
+              {t.examples.map((e) =>
+                e.art ? (
+                  <figure style={`--ar:${(e.art.img.width / e.art.img.height).toFixed(4)}`}>
+                    <a href={e.big} data-lb data-alt={e.art.alt} data-title={titleOf(e.art)} data-details={`Example: ${t.name}`}>
+                      <ArtImage art={e.art} sizes="(max-width: 760px) 100vw, 35vw" />
+                    </a>
+                    <figcaption>{titleOf(e.art)}</figcaption>
+                  </figure>
+                ) : (
+                  <div class="example-slot">[example here]</div>
+                )
+              )}
+            </div>
+          </article>
+        ))}
+      </section>
+    ))
+  }
+
+  <section id="terms" class="comm-terms">
+    <h2 class="section-label rule kicker">Terms</h2>
+    <dl class="terms-grid">
+      {terms.map((t) => (
+        <div>
+          <dt>{t.label}</dt>
+          <dd>{t.text}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section id="contact" class="comm-contact">
+    <h2 class="section-label rule kicker">Get in touch</h2>
+    <p class="contact-big">
+      <a href={`mailto:${site.email}?subject=Commission%20request`}>{site.email}</a><br />
+      <a href={`https://instagram.com/${site.instagram}`}>Instagram: @{site.instagram}</a><br />
+      <a href={site.redbubble}>Prints on Redbubble</a>
+    </p>
+  </section>
+
+  <Lightbox />
+</Base>

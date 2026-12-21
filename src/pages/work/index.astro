@@ -1,0 +1,54 @@
+---
+// WORK: the two featured projects, then one card per medium section.
+// Section order, colors and cover pictures are set in src/site.config.mjs.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ArtImage from '../../components/ArtImage.astro';
+import { find, inSection } from '../../lib/art.js';
+import { sections } from '../../site.config.mjs';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((p) => ({ ...p, art: find(p.data.image) }))
+  .filter((p) => p.art);
+
+const cards = sections
+  .map((s) => ({ ...s, art: find(s.cover) ?? inSection(s.id)[0], count: inSection(s.id).length }))
+  .filter((s) => s.count > 0);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+---
+<Base title="Work">
+  <div class="page-head">
+    <h1 class="page-title">Work</h1>
+  </div>
+
+  <p class="section-label kicker">Featured projects</p>
+  <div class="grid2">
+    {
+      projects.map((p) => (
+        <a href={`/projects/${p.id}/`} class="card">
+          <div class="pnl" style={`aspect-ratio:4 / 3;background:${p.data.color};padding:48px`}>
+            <ArtImage art={p.art} sizes="(max-width: 760px) 100vw, 50vw" />
+          </div>
+          <h2 class="card-title big">{p.data.title}</h2>
+          <p>{p.data.year} · {p.data.medium}<br />{p.data.summary}</p>
+        </a>
+      ))
+    }
+  </div>
+
+  <p class="section-label rule kicker">By medium</p>
+  <div class="grid3">
+    {
+      cards.map((s, i) => (
+        <a href={`/work/${s.id}/`} class="card">
+          <div class="pnl" style={`aspect-ratio:4 / 5;background:${s.color};padding:${s.id === 'design' ? 56 : 36}px`}>
+            {s.art && <ArtImage art={s.art} sizes="(max-width: 760px) 100vw, 33vw" />}
+          </div>
+          <h2 class="card-title"><span class="num">{pad2(i + 1)}</span>{s.title}</h2>
+          <p>{s.blurb} · {s.count} {s.count === 1 ? 'piece' : 'pieces'}</p>
+        </a>
+      ))
+    }
+  </div>
+</Base>

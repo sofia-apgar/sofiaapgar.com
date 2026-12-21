@@ -1,0 +1,19 @@
+{
+  "name": "sofiaapgar-com",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio website for Sofia Apgar, built with Astro.",
+  "scripts": {
+    "sync": "node scripts/sync-art.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  }
+}

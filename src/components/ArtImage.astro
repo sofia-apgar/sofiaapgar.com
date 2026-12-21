@@ -1,0 +1,26 @@
+---
+// One artwork picture. Astro makes several smaller sizes automatically, so
+// phones download a small file and big screens a sharp one, and never
+// enlarges a piece past its real size.
+import { Image } from 'astro:assets';
+import { widthsFor } from '../lib/art.js';
+
+interface Props {
+  art: any; // an entry from src/lib/art.js
+  sizes?: string; // how wide the picture is on screen, for the browser
+  loading?: 'lazy' | 'eager';
+  class?: string;
+  style?: string;
+}
+const { art, sizes = '(max-width: 760px) 100vw, 33vw', loading = 'lazy', class: className, style } = Astro.props;
+---
+<Image
+  src={art.img}
+  alt={art.alt}
+  widths={widthsFor(art)}
+  sizes={sizes}
+  loading={loading}
+  decoding="async"
+  class={className}
+  style={style}
+/>

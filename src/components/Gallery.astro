@@ -1,0 +1,52 @@
+---
+// A gallery of pieces with captions. Clicking a picture opens it large in the
+// lightbox (see Lightbox.astro); without JavaScript it opens the image itself.
+// Layout: "justified rows". Pieces stay in order, left to right, and each row
+// is filled edge to edge with all pictures in it the same height, so wide
+// (landscape) pieces get more room and a piece moves down a row when needed.
+// It rearranges by itself for every screen size and whenever pieces change.
+import { getImage } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import ArtImage from './ArtImage.astro';
+import { titleOf, detailsOf } from '../lib/art.js';
+
+interface Props {
+  items: any[];
+  /** Optional caption builder, e.g. for figure drawings. */
+  caption?: (a: any) => { title: string; details: string };
+}
+const { items, caption } = Astro.props;
+// A piece that is a featured project's main picture links to its project page
+const projectPage = Object.fromEntries((await getCollection('projects')).map((p) => [p.data.image, `/projects/${p.id}/`]));
+const cards = await Promise.all(
+  items.map(async (art) => {
+    const big = await getImage({ src: art.img, width: Math.min(2000, art.img.width) });
+    const cap = caption ? caption(art) : { title: titleOf(art), details: detailsOf(art) };
+    return { art, big: big.src, page: projectPage[art.stem], ...cap };
+  })
+);
+---
+<div class="gallery">
+  {
+    cards.map(({ art, big, page, title, details }) => (
+      <figure style={`--ar:${(art.img.width / art.img.height).toFixed(4)}`}>
+        <a
+          href={page ?? big}
+          class:list={{ 'to-project': page }}
+          data-lb={page ? undefined : true}
+          data-alt={art.alt}
+          data-title={title}
+          data-details={details}
+          aria-label={page ? `${title}: see the project page` : undefined}
+        >
+          <ArtImage art={art} sizes={art.img.width > art.img.height ? '(max-width: 760px) 100vw, 60vw' : '(max-width: 760px) 100vw, 33vw'} />
+        </a>
+        <figcaption>
+          {art.title ? <i>{title}</i> : title}
+          {details && <span>{details}</span>}
+          {page && <a class="project-link" href={page}>View project →</a>}
+        </figcaption>
+      </figure>
+    ))
+  }
+</div>

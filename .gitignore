@@ -1,0 +1,12 @@
+# Installed packages and build output (recreated automatically)
+node_modules/
+dist/
+.astro/
+
+# Remembers which images were already processed, so `npm run sync` is fast
+scripts/.sync-cache.json
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
